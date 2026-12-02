@@ -1,0 +1,5 @@
+bottle==0.13.1
+gunicorn==22.0.0
+python-dotenv==1.0.1
+psycopg2-binary==2.9.9
+Pillow>=10.0.0

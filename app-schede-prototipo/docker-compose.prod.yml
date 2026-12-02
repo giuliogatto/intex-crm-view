@@ -1,0 +1,39 @@
+services:
+  schede-api:
+    image: python:3.11-slim
+    container_name: schede-prototipo-api
+    working_dir: /app
+    command: sh -c "pip install -q -r requirements.txt && gunicorn -b 0.0.0.0:8080 --workers 3 --timeout 120 app:app"
+    volumes:
+      - ./api:/app:ro
+      - ../backend:/intex-backend:ro
+      - schede_foto:/data/schede-foto
+    env_file:
+      - ../backend/.env
+    environment:
+      - PYTHONPATH=/app:/intex-backend
+      - SCHEDE_FOTO_DIR=/data/schede-foto
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - intex_network
+
+  schede-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: schede-prototipo-frontend
+    ports:
+      - "5449:80"
+    depends_on:
+      - schede-api
+    restart: unless-stopped
+    networks:
+      - intex_network
+
+volumes:
+  schede_foto:
+
+networks:
+  intex_network:
+    external: true

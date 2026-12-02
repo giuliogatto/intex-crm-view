@@ -1,0 +1,48 @@
+services:
+  schede-api:
+    image: python:3.11-slim
+    container_name: schede-prototipo-api
+    working_dir: /app
+    ports:
+      - "5448:8080"
+    command: sh -c "pip install -q -r requirements.txt && gunicorn -b 0.0.0.0:8080 --timeout 120 --reload app:app"
+    volumes:
+      - ./api:/app
+      # auth.py / database.py / audit.py condivisi con intex-api (stessi utenti e stessa connessione DB)
+      - ../backend:/intex-backend:ro
+      - schede_foto:/data/schede-foto
+    env_file:
+      - ../backend/.env
+    environment:
+      - PYTHONPATH=/app:/intex-backend
+      - SCHEDE_FOTO_DIR=/data/schede-foto
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - intex_network
+
+  schede-frontend:
+    image: node:20-alpine
+    container_name: schede-prototipo-frontend
+    working_dir: /app
+    ports:
+      - "5449:5173"
+    volumes:
+      - ./frontend/app:/app
+      - schede_node_modules:/app/node_modules
+    command: sh -c "npm install --no-audit --no-fund && npm run dev -- --host"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_PROXY=http://schede-api:8080
+    depends_on:
+      - schede-api
+    networks:
+      - intex_network
+
+volumes:
+  schede_foto:
+  schede_node_modules:
+
+networks:
+  intex_network:
+    external: true

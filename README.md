@@ -26,6 +26,8 @@ Start the three Docker Compose services in order:
 
 The dashboard will be accessible on your host machine at **[http://localhost:5447](http://localhost:5447)**.
 
+The **Schede Prototipo** PWA (voice input, prototype sheets) has its own independent compose file and shares the database and users with the dashboard; see [`app-schede-prototipo/README.md`](app-schede-prototipo/README.md). It runs on **[http://localhost:5449](http://localhost:5449)** (API on 5448).
+
 ---
 
 ## 2. Synchronizing Data from Oracle
