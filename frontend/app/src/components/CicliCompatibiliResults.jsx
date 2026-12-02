@@ -1,8 +1,22 @@
 import React, { useState } from 'react'
 import { LIVELLO_HINT } from './cicliCompatibiliConstants'
 
-/** Campi differenza nascosti di default (poco rilevanti per ranking). */
-const DIFF_SECONDARIE = new Set(['note', 'codice_reparto', 'codice_linea'])
+/**
+ * Campi differenza nascosti di default (poco rilevanti per ranking).
+ * Include CAMPI_NEUTRI del backend (penalità 0) + altri poco utili in prima lettura.
+ */
+const DIFF_SECONDARIE = new Set([
+  // CAMPI_NEUTRI (backend/cicli_compatibili.py)
+  'codice_articolo',
+  'codice_stagione',
+  'codice_ciclo',
+  'codice_ciclo_cli',
+  'ds_ciclo_bolle_fat',
+  // già nascosti in UI
+  'note',
+  'codice_reparto',
+  'codice_linea',
+])
 
 const CAMPO_LABELS = {
   codice_articolo: 'Articolo',
