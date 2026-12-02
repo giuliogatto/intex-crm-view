@@ -45,6 +45,18 @@ function formatArticoloDisplay(row) {
   return label || '—'
 }
 
+/** Codice ciclo + descrizione lavoro (come report Wash ciclo / lavoro). */
+function formatCicloDisplay(row) {
+  const codice = String(row.ciclo || row.codice_ciclo || '').trim()
+  const desc = String(row.ciclo_lavoro || '').trim()
+  if (codice && desc) {
+    const same =
+      codice.toLocaleUpperCase('it-IT') === desc.toLocaleUpperCase('it-IT')
+    return same ? codice : `${codice} — ${desc}`
+  }
+  return codice || desc || '—'
+}
+
 function formatPrezzo(n) {
   if (n == null || n === '') return null
   const v = Number(n)
@@ -494,7 +506,7 @@ export function printPrezziMancanti({
                 : '<p class="empty">Nessun ciclo compatibile a questo livello.</p>'
               : ''
           return `<section class="block">
-        <h2>DDT ${printCell(row.ns_ddt)} · ciclo ${printCell(row.ciclo)}</h2>
+        <h2>DDT ${printCell(row.ns_ddt)} · ciclo ${printCell(formatCicloDisplay(row))}</h2>
         <div class="kv">
           ${kv('Data DDT', row.data_ddt)}
           ${kv('Tipo', row.tipo)}
@@ -504,7 +516,6 @@ export function printPrezziMancanti({
           ${kv('Stag. prod.', row.stagione_produzione || '—')}
           ${kv('Composizione', row.composizione || '—')}
           ${kv('Ns. disposiz.', row.ns_disposiz)}
-          ${kv('Ciclo lavoro', row.ciclo_lavoro || '—')}
           ${kv('Capi', formatQty(row.capi_sped))}
           ${kv('Kg', formatQty(row.kg_sped))}
         </div>

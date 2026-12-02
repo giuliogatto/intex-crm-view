@@ -65,6 +65,18 @@ function formatArticoloDisplay(row) {
   return label || null
 }
 
+/** Codice ciclo + descrizione lavoro (come report Wash ciclo / lavoro). */
+function formatCicloDisplay(row) {
+  const codice = String(row.ciclo || row.codice_ciclo || '').trim()
+  const desc = String(row.ciclo_lavoro || '').trim()
+  if (codice && desc) {
+    const same =
+      codice.toLocaleUpperCase('it-IT') === desc.toLocaleUpperCase('it-IT')
+    return same ? codice : `${codice} — ${desc}`
+  }
+  return codice || desc || null
+}
+
 function rowKey(row, idx) {
   return [
     row.ns_ddt,
@@ -614,6 +626,7 @@ export default function PrezziMancantiPage() {
                         {group.items.map(({ row, idx }) => {
                           const id = rowKey(row, idx)
                           const livello = livelloByRow[id] ?? DEFAULT_LIVELLO
+                          const cicloLabel = formatCicloDisplay(row)
                           const metaFields = [
                             { label: 'Articolo', value: formatArticoloDisplay(row) },
                             { label: 'Linea', value: row.linea },
@@ -621,7 +634,6 @@ export default function PrezziMancantiPage() {
                             { label: 'Stag. prod.', value: row.stagione_produzione },
                             { label: 'Composizione', value: row.composizione },
                             { label: 'Ns. disposiz.', value: row.ns_disposiz },
-                            { label: 'Ciclo lavoro', value: row.ciclo_lavoro },
                           ].filter((f) => f.value != null && String(f.value).trim() !== '')
                           return (
                             <article key={id} className="pm-row">
@@ -640,7 +652,7 @@ export default function PrezziMancantiPage() {
                                   </div>
                                   <div className="pm-row__ciclo-block">
                                     <em>Ciclo</em>
-                                    <strong title={row.ciclo || ''}>{row.ciclo || '—'}</strong>
+                                    <strong title={cicloLabel || ''}>{cicloLabel || '—'}</strong>
                                   </div>
                                   <div className="pm-row__qty">
                                     <span>
