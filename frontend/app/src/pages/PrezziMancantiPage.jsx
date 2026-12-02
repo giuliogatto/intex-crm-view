@@ -165,7 +165,7 @@ export default function PrezziMancantiPage() {
   /** @type {[Record<string, {loading:boolean, error?:string, compatibili:any[], livello:number, soglia?:number}>, Function]} */
   const [compatByRow, setCompatByRow] = useState({})
   const [livelloByRow, setLivelloByRow] = useState({})
-  /** Visibilità gruppi cliente (solo UI): key → true/false. Default true. */
+  /** Visibilità gruppi cliente (solo UI): key → true/false. Default nessuno. */
   const [clienteVisible, setClienteVisible] = useState({})
   /** Contatore per-riga: evita che una risposta stale sovrascriva uno slider più recente. */
   const rowReqRef = useRef({})
@@ -352,7 +352,8 @@ export default function PrezziMancantiPage() {
     setClienteVisible((prev) => {
       const next = {}
       for (const g of clienteGroups) {
-        next[g.key] = prev[g.key] !== false
+        // Nuovi clienti nascosti; resta true solo se l'utente li aveva già attivati.
+        next[g.key] = prev[g.key] === true
       }
       const prevKeys = Object.keys(prev)
       const nextKeys = Object.keys(next)
@@ -367,14 +368,14 @@ export default function PrezziMancantiPage() {
   }, [clienteGroups])
 
   const visibleClienteGroups = useMemo(
-    () => clienteGroups.filter((g) => clienteVisible[g.key] !== false),
+    () => clienteGroups.filter((g) => clienteVisible[g.key] === true),
     [clienteGroups, clienteVisible],
   )
 
   const toggleClienteVisible = (key) => {
     setClienteVisible((prev) => ({
       ...prev,
-      [key]: prev[key] === false,
+      [key]: prev[key] !== true,
     }))
   }
 
@@ -554,7 +555,7 @@ export default function PrezziMancantiPage() {
                     {visibleClienteGroups.length}/{clienteGroups.length}
                   </span>
                   {clienteGroups.map((group) => {
-                    const checked = clienteVisible[group.key] !== false
+                    const checked = clienteVisible[group.key] === true
                     return (
                       <label
                         key={group.key}
